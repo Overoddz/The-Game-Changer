@@ -2,3 +2,6 @@
 .wrangler/
 wrangler.jsonc
 .assetsignore
+src/
+node_modules/
+``
