@@ -180,13 +180,17 @@ join.onclick = () => {
     status.textContent = "Connection error";
   };
 
-  socket.onclose = () => {
-    socket = null;
-    status.textContent = "Disconnected";
-    join.disabled = false;
-    leave.disabled = true;
-    showDots([]);
-  };
+  const currentSocket = socket;
+
+socket.onclose = () => {
+  if (socket !== currentSocket) return;
+
+  socket = null;
+  status.textContent = "Disconnected";
+  join.disabled = false;
+  leave.disabled = true;
+  showDots([]);
+};
 };
 
 leave.onclick = () => {
