@@ -78,7 +78,8 @@ function showDots(ids) {
 
   ids.forEach((id, i) => {
     const dot = document.createElement("span");
-    dot.className = "dot";
+    dot.className = "dot visitor online";
+dot.style.color = "#9ca3af";
 
     // Stable positions for active connections
     const angle = i * 2.399963;
@@ -148,3 +149,52 @@ window.addEventListener("pagehide", () => {
 });
 </script>
 </body
+/* Membership colors */
+.dot.visitor { background: #9ca3af; }
+.dot.free { background: #22d3ee; }
+.dot.premium {
+  background: #8b7bea;
+  border: 2px solid silver;
+}
+.dot.plus {
+  background: #8b5ec8;
+  border: 3px solid gold;
+}
+
+/* Online glow */
+.dot.online {
+  box-shadow: 0 0 12px currentColor,
+              0 0 24px currentColor;
+  animation: pulse 2s ease-in-out infinite;
+}
+.dot.offline {
+  box-shadow: none;
+  animation: none;
+}
+
+@keyframes pulse {
+  50% { filter: brightness(1.5); }
+}
+
+/* Business sizes */
+.dot.small-business { width: 20px; height: 20px; }
+.dot.medium-business { width: 27px; height: 27px; }
+.dot.large-business { width: 36px; height: 36px; }
+
+/* Icons inside dots */
+.dot.business::after {
+  content: "▥";
+  color: white;
+}
+.dot.star::after {
+  content: "★";
+  color: #fff4bd;
+}
+.dot.business::after,
+.dot.star::after {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+}
