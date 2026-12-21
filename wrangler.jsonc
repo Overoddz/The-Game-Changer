@@ -21,5 +21,13 @@
       "storage": "sqlite"
     }
   },
-  "previews": {}
+  "previews": {
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "CONNECTION_ROOM",
+        "class_name": "ConnectionRoom"
+      }
+    ]
+  }
 }
