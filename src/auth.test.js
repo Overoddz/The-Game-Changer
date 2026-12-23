@@ -155,3 +155,52 @@ test("expired or revoked sessions are rejected", async () => {
     assert.equal(queried, true);
   }
 });
+test("logout revokes session and clears cookie", async () => {
+  const { default: worker } = await import("./worker.js");
+
+  const token = createSessionToken();
+  const expectedHash = await hashSessionToken(token);
+
+  let revokedHash = null;
+
+  const mockDB = {
+    prepare() {
+      return {
+        bind(hash) {
+          revokedHash = hash;
+          return {
+            async run() {
+              return { success: true };
+            }
+          };
+        }
+      };
+    }
+  };
+
+  const request = new Request(
+    "https://example.com/api/auth/logout",
+    {
+      method: "POST",
+      headers: {
+        Origin: "https://example.com",
+        Cookie: `jubilee_session=${token}`
+      }
+    }
+  );
+
+  const response = await worker.fetch(request, {
+    DB: mockDB
+  });
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {
+    loggedOut: true
+  });
+  assert.equal(revokedHash, expectedHash);
+
+  const cookie = response.headers.get("Set-Cookie");
+  assert.match(cookie, /Max-Age=0/);
+  assert.match(cookie, /HttpOnly/);
+  assert.match(cookie, /Secure/);
+});
