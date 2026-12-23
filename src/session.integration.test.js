@@ -70,3 +70,142 @@ describe("Jubilee D1 session integration", () => {
     }
   });
 });
+describe("Jubilee D1 bookmark integration", () => {
+  it("isolates bookmarks, prevents duplicates, and removes only the owner's save", async () => {
+    const userA = crypto.randomUUID();
+    const userB = crypto.randomUUID();
+    const listingId = crypto.randomUUID();
+
+    try {
+      for (const id of [userA, userB]) {
+        await env.DB.prepare(`
+          INSERT INTO users (id, email, password_hash)
+          VALUES (?, ?, ?)
+        `).bind(
+          id, `${id}@example.invalid`, "TEST_ONLY_NO_LOGIN"
+        ).run();
+      }
+
+      await env.DB.prepare(`
+        INSERT INTO marketplace_listings
+          (id, seller_id, title, category, status)
+        VALUES (?, ?, ?, ?, ?)
+      `).bind(
+        listingId, userA, "Synthetic Test Listing",
+        "test", "published"
+      ).run();
+
+      for (const id of [userA, userB, userB]) {
+        await env.DB.prepare(`
+          INSERT OR IGNORE INTO saved_listings
+            (user_id, listing_id)
+          VALUES (?, ?)
+        `).bind(id, listingId).run();
+      }
+
+      const before = await env.DB.prepare(`
+        SELECT user_id FROM saved_listings
+        WHERE listing_id = ?
+        ORDER BY user_id
+      `).bind(listingId).all();
+
+      expect(before.results).toHaveLength(2);
+
+      await env.DB.prepare(`
+        DELETE FROM saved_listings
+        WHERE user_id = ? AND listing_id = ?
+      `).bind(userA, listingId).run();
+
+      const after = await env.DB.prepare(`
+        SELECT user_id FROM saved_listings
+        WHERE listing_id = ?
+      `).bind(listingId).all();
+
+      expect(after.results).toHaveLength(1);
+      expect(after.results[0].user_id).toBe(userB);
+    } finally {
+      await env.DB.prepare(`
+        DELETE FROM saved_listings WHERE listing_id = ?
+      `).bind(listingId).run();
+
+      await env.DB.prepare(`
+        DELETE FROM marketplace_listings WHERE id = ?
+      `).bind(listingId).run();
+
+      for (const id of [userA, userB]) {
+        await env.DB.prepare(`
+          DELETE FROM users WHERE id = ?
+        `).bind(id).run();
+      }
+    }
+  });
+});describe("Jubilee D1 bookmark integration", () => {
+  it("isolates bookmarks, prevents duplicates, and removes only the owner's save", async () => {
+    const userA = crypto.randomUUID();
+    const userB = crypto.randomUUID();
+    const listingId = crypto.randomUUID();
+
+    try {
+      for (const id of [userA, userB]) {
+        await env.DB.prepare(`
+          INSERT INTO users (id, email, password_hash)
+          VALUES (?, ?, ?)
+        `).bind(
+          id, `${id}@example.invalid`, "TEST_ONLY_NO_LOGIN"
+        ).run();
+      }
+
+      await env.DB.prepare(`
+        INSERT INTO marketplace_listings
+          (id, seller_id, title, category, status)
+        VALUES (?, ?, ?, ?, ?)
+      `).bind(
+        listingId, userA, "Synthetic Test Listing",
+        "test", "published"
+      ).run();
+
+      for (const id of [userA, userB, userB]) {
+        await env.DB.prepare(`
+          INSERT OR IGNORE INTO saved_listings
+            (user_id, listing_id)
+          VALUES (?, ?)
+        `).bind(id, listingId).run();
+      }
+
+      const before = await env.DB.prepare(`
+        SELECT user_id FROM saved_listings
+        WHERE listing_id = ?
+        ORDER BY user_id
+      `).bind(listingId).all();
+
+      expect(before.results).toHaveLength(2);
+
+      await env.DB.prepare(`
+        DELETE FROM saved_listings
+        WHERE user_id = ? AND listing_id = ?
+      `).bind(userA, listingId).run();
+
+      const after = await env.DB.prepare(`
+        SELECT user_id FROM saved_listings
+        WHERE listing_id = ?
+      `).bind(listingId).all();
+
+      expect(after.results).toHaveLength(1);
+      expect(after.results[0].user_id).toBe(userB);
+    } finally {
+      await env.DB.prepare(`
+        DELETE FROM saved_listings WHERE listing_id = ?
+      `).bind(listingId).run();
+
+      await env.DB.prepare(`
+        DELETE FROM marketplace_listings WHERE id = ?
+      `).bind(listingId).run();
+
+      for (const id of [userA, userB]) {
+        await env.DB.prepare(`
+          DELETE FROM users WHERE id = ?
+        `).bind(id).run();
+      }
+    }
+  });
+});
