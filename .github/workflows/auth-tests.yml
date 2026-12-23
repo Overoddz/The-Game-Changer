@@ -1,0 +1,27 @@
+name: Jubilee 3025 Authentication Tests
+
+on:
+  push:
+    branches:
+      - jubilee-backend-dev
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  auth-tests:
+    name: Test Authentication
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout development code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run authentication tests
+        run: npm test
