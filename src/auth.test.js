@@ -243,3 +243,52 @@ test("saved listings reject visitors without a session", async () => {
     });
   }
 });
+test("saved listings use the authenticated user's ID", async () => {
+  const { default: worker } = await import("./worker.js");
+  const token = createSessionToken();
+  const expectedHash = await hashSessionToken(token);
+  const calls = [];
+
+  const mockDB = {
+    prepare(sql) {
+      return {
+        bind(...args) {
+          calls.push({ sql, args });
+          return {
+            async first() {
+              return { id: "user-A" };
+            },
+            async all() {
+              return { results: [] };
+            }
+          };
+        }
+      };
+    }
+  };
+
+  const request = new Request(
+    "https://example.com/api/saved-listings",
+    {
+      method: "GET",
+      headers: {
+        Cookie: `jubilee_session=${token}`
+      }
+    }
+  );
+
+  const response = await worker.fetch(request, {
+    DB: mockDB,
+    SAVED_LISTINGS_ENABLED: "true"
+  });
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {
+    listings: []
+  });
+
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0].args[0], expectedHash);
+  assert.equal(calls[1].args[0], "user-A");
+  assert.match(calls[1].sql, /s\.user_id\s*=\s*\?/);
+});
