@@ -161,10 +161,97 @@ if (url.pathname === "/api/listings") {
     );
   }
 
+ if (!env.DB) {
   return Response.json(
-    { error: "Login implementation pending" },
+    { error: "Database unavailable" },
+    { status: 503 }
+  );
+}
+
+const origin = request.headers.get("Origin");
+if (origin !== url.origin) {
+  return Response.json(
+    { error: "Forbidden" },
+    { status: 403 }
+  );
+}
+
+if (
+  !request.headers.get("Content-Type")
+    ?.toLowerCase().startsWith("application/json")
+) {
+  return Response.json(
+    { error: "JSON required" },
+    { status: 415 }
+  );
+}
+
+let data;
+try {
+  const raw = await request.text();
+
+  if (raw.length > 4096) {
+    return Response.json(
+      { error: "Request too large" },
+      { status: 413 }
+    );
+  }
+
+  data = JSON.parse(raw);
+} catch {
+  return Response.json(
+    { error: "Invalid JSON" },
+    { status: 400 }
+  );
+}
+
+const email = typeof data?.email === "string"
+  ? data.email.trim().toLowerCase()
+  : "";
+
+const password = data?.password;
+
+if (
+  email.length > 254 ||
+  !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+  typeof password !== "string" ||
+  password.length < 1 ||
+  password.length > 128
+) {
+  return Response.json(
+    { error: "Invalid login details" },
+    { status: 400 }
+  );
+}
+
+try {
+  const user = await env.DB.prepare(`
+    SELECT id, password_hash, status
+    FROM users
+    WHERE email = ?
+    LIMIT 1
+  `).bind(email).first();
+
+  const valid = user?.status === "active" &&
+    await verifyPassword(password, user.password_hash);
+
+  if (!valid) {
+    return Response.json(
+      { error: "Invalid email or password" },
+      { status: 401 }
+    );
+  }
+
+  return Response.json(
+    { error: "Session creation not implemented" },
     { status: 501 }
   );
+} catch {
+  return Response.json(
+    { error: "Login unavailable" },
+    { status: 503 }
+  );
+}
 }
     return env.ASSETS.fetch(request);
   }
