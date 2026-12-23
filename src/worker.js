@@ -416,10 +416,58 @@ return Response.json(
     );
   }
 
+  if (!env.DB) {
   return Response.json(
-    { error: "Authentication integration pending" },
+    { error: "Database unavailable" },
+    { status: 503 }
+  );
+}
+
+const cookie = (request.headers.get("Cookie") || "")
+  .split(";")
+  .map(part => part.trim())
+  .find(part => part.startsWith("jubilee_session="));
+
+const token = cookie?.slice("jubilee_session=".length);
+
+if (!token || !/^[0-9a-f]{64}$/.test(token)) {
+  return Response.json(
+    { error: "Authentication required" },
+    { status: 401 }
+  );
+}
+
+try {
+  const tokenHash = await hashSessionToken(token);
+
+  const user = await env.DB.prepare(`
+    SELECT u.id
+    FROM user_sessions s
+    JOIN users u ON u.id = s.user_id
+    WHERE s.token_hash = ?
+      AND s.revoked_at IS NULL
+      AND julianday(s.expires_at) > julianday('now')
+      AND u.status = 'active'
+    LIMIT 1
+  `).bind(tokenHash).first();
+
+  if (!user) {
+    return Response.json(
+      { error: "Authentication required" },
+      { status: 401 }
+    );
+  }
+
+  return Response.json(
+    { error: "Bookmark operations not implemented" },
     { status: 501 }
   );
+} catch {
+  return Response.json(
+    { error: "Bookmark service unavailable" },
+    { status: 503 }
+  );
+}
 }
     return env.ASSETS.fetch(request);
   }
