@@ -458,10 +458,36 @@ try {
     );
   }
 
+  if (request.method === "GET") {
+  const result = await env.DB.prepare(`
+    SELECT
+      l.id,
+      l.title,
+      l.description,
+      l.category,
+      l.image_url,
+      l.price_cents,
+      l.currency,
+      s.saved_at
+    FROM saved_listings s
+    JOIN marketplace_listings l
+      ON l.id = s.listing_id
+    WHERE s.user_id = ?
+      AND l.status = 'published'
+    ORDER BY s.saved_at DESC
+    LIMIT 100
+  `).bind(user.id).all();
+
   return Response.json(
-    { error: "Bookmark operations not implemented" },
-    { status: 501 }
+    { listings: result.results },
+    { headers: { "Cache-Control": "no-store" } }
   );
+}
+
+return Response.json(
+  { error: "Save and Remove not implemented yet" },
+  { status: 501 }
+);
 } catch {
   return Response.json(
     { error: "Bookmark service unavailable" },
