@@ -1,0 +1,9 @@
+{
+  "name": "the-game-changer-jubilee-3025",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test src/auth.test.js"
+  }
+}
