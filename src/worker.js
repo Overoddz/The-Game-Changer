@@ -575,6 +575,27 @@ if (request.method === "DELETE") {
     { status: 503 }
   );
 }
+}if (url.pathname === "/api/featured-inventory") {
+  if (request.method !== "GET") {
+    return Response.json(
+      { error: "Method not allowed" },
+      { status: 405 }
+    );
+  }
+
+  return Response.json(
+    {
+      vehicles: [],
+      updatedAt: null,
+      error: "Verified featured inventory not connected"
+    },
+    {
+      status: 503,
+      headers: {
+        "Cache-Control": "no-store"
+      }
+    }
+  );
 }
     return env.ASSETS.fetch(request);
   }
