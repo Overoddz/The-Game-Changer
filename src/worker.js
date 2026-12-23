@@ -20,7 +20,7 @@ if (url.pathname === "/api/listings") {
     return Response.json(
       { error: "Method not allowed" },
       { status: 405 }
-    );
+    );f
   }
 
   if (!env.DB) {
@@ -596,6 +596,38 @@ if (request.method === "DELETE") {
       }
     }
   );
+}if (
+  url.pathname ===
+  "/featured-listings-jubilee-save-review.html"
+) {
+  const response = await env.ASSETS.fetch(request);
+
+  if (!response.ok) return response;
+
+  const html = await response.text();
+
+  const scriptTag =
+    '<script defer src="/island-garage-navigation.js"></script>';
+
+  if (!html.includes("</body>")) {
+    return response;
+  }
+
+  const updatedHtml = html.replace(
+    "</body>",
+    scriptTag + "</body>"
+  );
+
+  const headers = new Headers(response.headers);
+  headers.delete("Content-Length");
+  headers.delete("Content-Encoding");
+  headers.set("Content-Type", "text/html; charset=utf-8");
+  headers.set("Cache-Control", "no-store");
+
+  return new Response(updatedHtml, {
+    status: response.status,
+    headers
+  });
 }
     return env.ASSETS.fetch(request);
   }
