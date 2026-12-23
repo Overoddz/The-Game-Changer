@@ -484,10 +484,91 @@ try {
   );
 }
 
-return Response.json(
-  { error: "Save and Remove not implemented yet" },
-  { status: 501 }
-);
+// Protect bookmark changes against cross-site requests.
+if (request.headers.get("Origin") !== url.origin) {
+  return Response.json(
+    { error: "Forbidden" },
+    { status: 403 }
+  );
+}
+
+if (
+  !request.headers.get("Content-Type")
+    ?.toLowerCase().startsWith("application/json")
+) {
+  return Response.json(
+    { error: "JSON required" },
+    { status: 415 }
+  );
+}
+
+let data;
+try {
+  const raw = await request.text();
+
+  if (raw.length > 2048) {
+    return Response.json(
+      { error: "Request too large" },
+      { status: 413 }
+    );
+  }
+
+  data = JSON.parse(raw);
+} catch {
+  return Response.json(
+    { error: "Invalid JSON" },
+    { status: 400 }
+  );
+}
+
+const listingId = data?.listingId;
+
+if (
+  typeof listingId !== "string" ||
+  !/^[a-zA-Z0-9_-]{1,100}$/.test(listingId)
+) {
+  return Response.json(
+    { error: "Invalid listing ID" },
+    { status: 400 }
+  );
+}
+
+if (request.method === "POST") {
+  const listing = await env.DB.prepare(`
+    SELECT id FROM marketplace_listings
+    WHERE id = ? AND status = 'published'
+  `).bind(listingId).first();
+
+  if (!listing) {
+    return Response.json(
+      { error: "Listing not found" },
+      { status: 404 }
+    );
+  }
+
+  await env.DB.prepare(`
+    INSERT OR IGNORE INTO saved_listings
+      (user_id, listing_id)
+    VALUES (?, ?)
+  `).bind(user.id, listingId).run();
+
+  return Response.json(
+    { saved: true },
+    { headers: { "Cache-Control": "no-store" } }
+  );
+}
+
+if (request.method === "DELETE") {
+  await env.DB.prepare(`
+    DELETE FROM saved_listings
+    WHERE user_id = ? AND listing_id = ?
+  `).bind(user.id, listingId).run();
+
+  return Response.json(
+    { removed: true },
+    { headers: { "Cache-Control": "no-store" } }
+  );
+}
 } catch {
   return Response.json(
     { error: "Bookmark service unavailable" },
