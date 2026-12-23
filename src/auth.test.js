@@ -292,3 +292,55 @@ test("saved listings use the authenticated user's ID", async () => {
   assert.equal(calls[1].args[0], "user-A");
   assert.match(calls[1].sql, /s\.user_id\s*=\s*\?/);
 });
+test("duplicate bookmark saves use INSERT OR IGNORE", async () => {
+  const { default: worker } = await import("./worker.js");
+  const token = createSessionToken();
+  const writes = [];
+
+  const mockDB = {
+    prepare(sql) {
+      return {
+        bind(...args) {
+          return {
+            async first() {
+              return sql.includes("FROM user_sessions")
+                ? { id: "user-A" }
+                : { id: "jubilee-test-001" };
+            },
+            async run() {
+              writes.push({ sql, args });
+              return { success: true };
+            }
+          };
+        }
+      };
+    }
+  };
+
+  for (let i = 0; i < 2; i++) {
+    const response = await worker.fetch(
+      new Request("https://example.com/api/saved-listings", {
+        method: "POST",
+        headers: {
+          Origin: "https://example.com",
+          "Content-Type": "application/json",
+          Cookie: `jubilee_session=${token}`
+        },
+        body: JSON.stringify({
+          listingId: "jubilee-test-001"
+        })
+      }),
+      { DB: mockDB, SAVED_LISTINGS_ENABLED: "true" }
+    );
+
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { saved: true });
+  }
+
+  assert.equal(writes.length, 2);
+
+  for (const write of writes) {
+    assert.match(write.sql, /INSERT OR IGNORE INTO saved_listings/);
+    assert.deepEqual(write.args, ["user-A", "jubilee-test-001"]);
+  }
+});
