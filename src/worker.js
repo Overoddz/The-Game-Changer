@@ -277,6 +277,71 @@ return Response.json(
     { status: 503 }
   );
 }
+}if (url.pathname === "/api/auth/me") {
+  if (request.method !== "GET") {
+    return Response.json(
+      { error: "Method not allowed" },
+      { status: 405 }
+    );
+  }
+
+  const headers = { "Cache-Control": "no-store" };
+
+  if (!env.DB) {
+    return Response.json(
+      { error: "Database unavailable" },
+      { status: 503, headers }
+    );
+  }
+
+  const cookies = request.headers.get("Cookie") || "";
+  const token = cookies.split(";")
+    .map(part => part.trim())
+    .find(part => part.startsWith("jubilee_session="))
+    ?.slice("jubilee_session=".length);
+
+  if (!token || !/^[0-9a-f]{64}$/.test(token)) {
+    return Response.json(
+      { authenticated: false },
+      { status: 401, headers }
+    );
+  }
+
+  try {
+    const tokenHash = await hashSessionToken(token);
+
+    const session = await env.DB.prepare(`
+      SELECT u.id, u.display_name, u.membership_tier
+      FROM user_sessions s
+      JOIN users u ON u.id = s.user_id
+      WHERE s.token_hash = ?
+        AND s.revoked_at IS NULL
+        AND julianday(s.expires_at) > julianday('now')
+        AND u.status = 'active'
+      LIMIT 1
+    `).bind(tokenHash).first();
+
+    if (!session) {
+      return Response.json(
+        { authenticated: false },
+        { status: 401, headers }
+      );
+    }
+
+    return Response.json({
+      authenticated: true,
+      user: {
+        id: session.id,
+        displayName: session.display_name,
+        membershipTier: session.membership_tier
+      }
+    }, { headers });
+  } catch {
+    return Response.json(
+      { error: "Session validation unavailable" },
+      { status: 503, headers }
+    );
+  }
 }
     return env.ASSETS.fetch(request);
   }
