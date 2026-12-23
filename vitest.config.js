@@ -10,6 +10,7 @@ export default defineConfig({
     })
   ],
   test: {
-    include: ["src/session.integration.test.js"]
-  }
+  include: ["src/session.integration.test.js"],
+  setupFiles: ["./src/test-setup.js"]
+}
 });
