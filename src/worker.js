@@ -1,3 +1,9 @@
+import {
+  hashPassword,
+  verifyPassword,
+  createSessionToken,
+  hashSessionToken
+} from "./auth.js";
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -42,6 +48,102 @@ if (url.pathname === "/api/listings") {
     return Response.json(
       { error: "Unable to load listings" },
       { status: 500 }
+    );
+  }
+}if (url.pathname === "/api/auth/register") {
+  if (request.method !== "POST") {
+    return Response.json(
+      { error: "Method not allowed" },
+      { status: 405 }
+    );
+  }
+
+  // Registration stays disabled until security testing.
+  if (env.REGISTRATION_ENABLED !== "true") {
+    return Response.json(
+      { error: "Registration not enabled" },
+      { status: 503 }
+    );
+  }
+
+  if (!env.DB) {
+    return Response.json(
+      { error: "Database unavailable" },
+      { status: 503 }
+    );
+  }
+
+  const origin = request.headers.get("Origin");
+  if (origin !== url.origin) {
+    return Response.json(
+      { error: "Forbidden" },
+      { status: 403 }
+    );
+  }
+
+  if (
+    !request.headers.get("Content-Type")
+      ?.toLowerCase().startsWith("application/json")
+  ) {
+    return Response.json(
+      { error: "JSON required" },
+      { status: 415 }
+    );
+  }
+
+  let data;
+  try {
+    const raw = await request.text();
+    if (raw.length > 4096) {
+      return Response.json(
+        { error: "Request too large" },
+        { status: 413 }
+      );
+    }
+    data = JSON.parse(raw);
+  } catch {
+    return Response.json(
+      { error: "Invalid JSON" },
+      { status: 400 }
+    );
+  }
+
+  const email = typeof data?.email === "string"
+    ? data.email.trim().toLowerCase()
+    : "";
+
+  const password = data?.password;
+
+  if (
+    email.length > 254 ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+    typeof password !== "string" ||
+    password.length < 12 ||
+    password.length > 128
+  ) {
+    return Response.json(
+      { error: "Invalid registration details" },
+      { status: 400 }
+    );
+  }
+
+  try {
+    const id = crypto.randomUUID();
+    const passwordHash = await hashPassword(password);
+
+    await env.DB.prepare(`
+      INSERT INTO users (id, email, password_hash)
+      VALUES (?, ?, ?)
+    `).bind(id, email, passwordHash).run();
+
+    return Response.json(
+      { registered: true },
+      { status: 201 }
+    );
+  } catch {
+    return Response.json(
+      { error: "Registration could not be completed" },
+      { status: 409 }
     );
   }
 }
