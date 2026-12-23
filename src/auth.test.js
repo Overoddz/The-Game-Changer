@@ -344,3 +344,53 @@ test("duplicate bookmark saves use INSERT OR IGNORE", async () => {
     assert.deepEqual(write.args, ["user-A", "jubilee-test-001"]);
   }
 });
+test("bookmark removal is scoped to the signed-in user", async () => {
+  const { default: worker } = await import("./worker.js");
+  const token = createSessionToken();
+  const writes = [];
+
+  const mockDB = {
+    prepare(sql) {
+      return {
+        bind(...args) {
+          return {
+            async first() {
+              return { id: "user-A" };
+            },
+            async run() {
+              writes.push({ sql, args });
+              return { success: true };
+            }
+          };
+        }
+      };
+    }
+  };
+
+  const response = await worker.fetch(
+    new Request("https://example.com/api/saved-listings", {
+      method: "DELETE",
+      headers: {
+        Origin: "https://example.com",
+        "Content-Type": "application/json",
+        Cookie: `jubilee_session=${token}`
+      },
+      body: JSON.stringify({
+        listingId: "jubilee-test-001",
+        userId: "user-B"
+      })
+    }),
+    { DB: mockDB, SAVED_LISTINGS_ENABLED: "true" }
+  );
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { removed: true });
+
+  assert.equal(writes.length, 1);
+  assert.match(writes[0].sql, /DELETE FROM saved_listings/);
+  assert.match(writes[0].sql, /user_id\s*=\s*\?/);
+  assert.deepEqual(writes[0].args, [
+    "user-A",
+    "jubilee-test-001"
+  ]);
+});
