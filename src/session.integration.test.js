@@ -294,3 +294,82 @@ describe("Jubilee authenticated bookmark HTTP API", () => {
     }
   });
 });
+describe("Jubilee bookmark HTTP user isolation", () => {
+  it("prevents one user from reading or deleting another user's bookmark", async () => {
+    const userA = crypto.randomUUID();
+    const userB = crypto.randomUUID();
+    const listingId = crypto.randomUUID();
+    const tokenA = createSessionToken();
+    const tokenB = createSessionToken();
+    const sessionA = crypto.randomUUID();
+    const sessionB = crypto.randomUUID();
+    const origin = "https://example.com";
+
+    const testEnv = { ...env, SAVED_LISTINGS_ENABLED: "true" };
+
+    const call = (token, method, body) =>
+      worker.fetch(new Request(`${origin}/api/saved-listings`, {
+        method,
+        headers: {
+          Cookie: `jubilee_session=${token}`,
+          Origin: origin,
+          ...(body ? { "Content-Type": "application/json" } : {})
+        },
+        ...(body ? { body: JSON.stringify(body) } : {})
+      }), testEnv);
+
+    try {
+      for (const id of [userA, userB]) {
+        await env.DB.prepare(`
+          INSERT INTO users (id, email, password_hash)
+          VALUES (?, ?, ?)
+        `).bind(id, `${id}@example.invalid`, "TEST_ONLY_NO_LOGIN").run();
+      }
+
+      await env.DB.prepare(`
+        INSERT INTO marketplace_listings
+          (id, seller_id, title, category, status)
+        VALUES (?, ?, ?, ?, ?)
+      `).bind(listingId, userB, "Private Bookmark Test", "test", "published").run();
+
+      for (const [sessionId, userId, token] of [
+        [sessionA, userA, tokenA],
+        [sessionB, userB, tokenB]
+      ]) {
+        await env.DB.prepare(`
+          INSERT INTO user_sessions
+            (id, user_id, token_hash, expires_at)
+          VALUES (?, ?, ?, ?)
+        `).bind(
+          sessionId, userId, await hashSessionToken(token),
+          new Date(Date.now() + 3600000).toISOString()
+        ).run();
+      }
+
+      const savedB = await call(tokenB, "POST", { listingId });
+      expect(savedB.status).toBe(200);
+
+      const viewedA = await call(tokenA, "GET");
+      expect(viewedA.status).toBe(200);
+      expect((await viewedA.json()).listings).toHaveLength(0);
+
+      const removedA = await call(tokenA, "DELETE", { listingId });
+      expect(removedA.status).toBe(200);
+
+      const viewedB = await call(tokenB, "GET");
+      expect(viewedB.status).toBe(200);
+      expect((await viewedB.json()).listings.some(
+        item => item.id === listingId
+      )).toBe(true);
+    } finally {
+      await env.DB.prepare("DELETE FROM saved_listings WHERE listing_id = ?")
+        .bind(listingId).run();
+      await env.DB.prepare("DELETE FROM user_sessions WHERE id IN (?, ?)")
+        .bind(sessionA, sessionB).run();
+      await env.DB.prepare("DELETE FROM marketplace_listings WHERE id = ?")
+        .bind(listingId).run();
+      await env.DB.prepare("DELETE FROM users WHERE id IN (?, ?)")
+        .bind(userA, userB).run();
+    }
+  });
+});
