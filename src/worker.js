@@ -9,7 +9,7 @@ export default {
         databaseConfigured: Boolean(env.DB)
       });
     }
-if (url.pathname === "/api/db-test") {
+
   if (!env.DB) {
     return Response.json(
       { databaseConnected: false },
