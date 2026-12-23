@@ -94,3 +94,20 @@ test("login remains disabled by default", async () => {
     error: "Login not enabled"
   });
 });
+test("session endpoint rejects missing cookie", async () => {
+  const { default: worker } = await import("./worker.js");
+
+  const request = new Request(
+    "https://example.com/api/auth/me",
+    { method: "GET" }
+  );
+
+  const response = await worker.fetch(request, {
+    DB: {}
+  });
+
+  assert.equal(response.status, 401);
+  assert.deepEqual(await response.json(), {
+    authenticated: false
+  });
+});
