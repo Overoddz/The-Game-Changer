@@ -399,6 +399,27 @@ return Response.json(
     { loggedOut: true },
     { headers }
   );
+}if (url.pathname === "/api/saved-listings") {
+  if (!["GET", "POST", "DELETE"].includes(request.method)) {
+    return Response.json(
+      { error: "Method not allowed" },
+      { status: 405 }
+    );
+  }
+
+  // Keep bookmarks disabled until authentication
+  // and ownership checks have passed testing.
+  if (env.SAVED_LISTINGS_ENABLED !== "true") {
+    return Response.json(
+      { error: "Saved listings not enabled" },
+      { status: 503 }
+    );
+  }
+
+  return Response.json(
+    { error: "Authentication integration pending" },
+    { status: 501 }
+  );
 }
     return env.ASSETS.fetch(request);
   }
