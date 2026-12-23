@@ -342,6 +342,63 @@ return Response.json(
       { status: 503, headers }
     );
   }
+}if (url.pathname === "/api/auth/logout") {
+  if (request.method !== "POST") {
+    return Response.json(
+      { error: "Method not allowed" },
+      { status: 405 }
+    );
+  }
+
+  const headers = {
+    "Cache-Control": "no-store",
+    "Set-Cookie":
+      "jubilee_session=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0"
+  };
+
+  if (request.headers.get("Origin") !== url.origin) {
+    return Response.json(
+      { error: "Forbidden" },
+      { status: 403 }
+    );
+  }
+
+  if (!env.DB) {
+    return Response.json(
+      { error: "Database unavailable" },
+      { status: 503 }
+    );
+  }
+
+  const cookie = (request.headers.get("Cookie") || "")
+    .split(";")
+    .map(part => part.trim())
+    .find(part => part.startsWith("jubilee_session="));
+
+  const token = cookie?.slice("jubilee_session=".length);
+
+  if (token && /^[0-9a-f]{64}$/.test(token)) {
+    try {
+      const tokenHash = await hashSessionToken(token);
+
+      await env.DB.prepare(`
+        UPDATE user_sessions
+        SET revoked_at = CURRENT_TIMESTAMP
+        WHERE token_hash = ?
+          AND revoked_at IS NULL
+      `).bind(tokenHash).run();
+    } catch {
+      return Response.json(
+        { error: "Logout unavailable" },
+        { status: 503 }
+      );
+    }
+  }
+
+  return Response.json(
+    { loggedOut: true },
+    { headers }
+  );
 }
     return env.ASSETS.fetch(request);
   }
