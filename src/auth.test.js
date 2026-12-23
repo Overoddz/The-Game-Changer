@@ -40,3 +40,30 @@ test("session tokens are unique and hashable", async () => {
   assert.notEqual(hash, first);
   assert.equal(hash, await hashSessionToken(first));
 });
+test("registration remains disabled by default", async () => {
+  const { default: worker } = await import("./worker.js");
+
+  const request = new Request(
+    "https://example.com/api/auth/register",
+    {
+      method: "POST",
+      headers: {
+        "Origin": "https://example.com",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        email: "test@example.com",
+        password: "TestPassword123!"
+      })
+    }
+  );
+
+  const response = await worker.fetch(request, {
+    REGISTRATION_ENABLED: "false"
+  });
+
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), {
+    error: "Registration not enabled"
+  });
+});
