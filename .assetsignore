@@ -2,3 +2,11 @@
 .wrangler/
 wrangler.jsonc
 .assetsignore
+src/**
+wrangler.jsonc
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+node_modules/**
+.git/**
