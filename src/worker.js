@@ -146,6 +146,25 @@ if (url.pathname === "/api/listings") {
       { status: 409 }
     );
   }
+}if (url.pathname === "/api/auth/login") {
+  if (request.method !== "POST") {
+    return Response.json(
+      { error: "Method not allowed" },
+      { status: 405 }
+    );
+  }
+
+  if (env.LOGIN_ENABLED !== "true") {
+    return Response.json(
+      { error: "Login not enabled" },
+      { status: 503 }
+    );
+  }
+
+  return Response.json(
+    { error: "Login implementation pending" },
+    { status: 501 }
+  );
 }
     return env.ASSETS.fetch(request);
   }
