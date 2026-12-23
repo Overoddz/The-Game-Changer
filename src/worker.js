@@ -242,10 +242,35 @@ try {
     );
   }
 
-  return Response.json(
-    { error: "Session creation not implemented" },
-    { status: 501 }
-  );
+const token = createSessionToken();
+const tokenHash = await hashSessionToken(token);
+const sessionId = crypto.randomUUID();
+
+const expiresAt = new Date(
+  Date.now() + 7 * 24 * 60 * 60 * 1000
+).toISOString();
+
+await env.DB.prepare(`
+  INSERT INTO user_sessions
+    (id, user_id, token_hash, expires_at)
+  VALUES (?, ?, ?, ?)
+`).bind(
+  sessionId,
+  user.id,
+  tokenHash,
+  expiresAt
+).run();
+
+return Response.json(
+  { authenticated: true },
+  {
+    headers: {
+      "Set-Cookie":
+        `jubilee_session=${token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=604800`,
+      "Cache-Control": "no-store"
+    }
+  }
+);
 } catch {
   return Response.json(
     { error: "Login unavailable" },
