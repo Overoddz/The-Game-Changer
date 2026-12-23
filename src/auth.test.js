@@ -394,3 +394,56 @@ test("bookmark removal is scoped to the signed-in user", async () => {
     "jubilee-test-001"
   ]);
 });
+test("valid session identifies the correct user", async () => {
+  const { default: worker } = await import("./worker.js");
+
+  const token = createSessionToken();
+  const expectedHash = await hashSessionToken(token);
+
+  let queriedHash = null;
+
+  const mockDB = {
+    prepare(sql) {
+      assert.match(sql, /FROM user_sessions/);
+      assert.match(sql, /revoked_at IS NULL/);
+      assert.match(sql, /julianday/);
+
+      return {
+        bind(hash) {
+          queriedHash = hash;
+
+          return {
+            async first() {
+              return {
+                id: "jubilee-test-user-a",
+                display_name: "Test User A",
+                membership_tier: "free"
+              };
+            }
+          };
+        }
+      };
+    }
+  };
+
+  const response = await worker.fetch(
+    new Request("https://example.com/api/auth/me", {
+      headers: {
+        Cookie: `jubilee_session=${token}`
+      }
+    }),
+    { DB: mockDB }
+  );
+
+  assert.equal(response.status, 200);
+  assert.equal(queriedHash, expectedHash);
+
+  assert.deepEqual(await response.json(), {
+    authenticated: true,
+    user: {
+      id: "jubilee-test-user-a",
+      displayName: "Test User A",
+      membershipTier: "free"
+    }
+  });
+});
