@@ -223,3 +223,23 @@ test("saved listings stay disabled by default", async () => {
     });
   }
 });
+test("saved listings reject visitors without a session", async () => {
+  const { default: worker } = await import("./worker.js");
+
+  for (const method of ["GET", "POST", "DELETE"]) {
+    const request = new Request(
+      "https://example.com/api/saved-listings",
+      { method }
+    );
+
+    const response = await worker.fetch(request, {
+      SAVED_LISTINGS_ENABLED: "true",
+      DB: {}
+    });
+
+    assert.equal(response.status, 401, method);
+    assert.deepEqual(await response.json(), {
+      error: "Authentication required"
+    });
+  }
+});
