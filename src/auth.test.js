@@ -111,3 +111,47 @@ test("session endpoint rejects missing cookie", async () => {
     authenticated: false
   });
 });
+test("expired or revoked sessions are rejected", async () => {
+  const { default: worker } = await import("./worker.js");
+
+  const token = createSessionToken();
+
+  for (const scenario of ["expired", "revoked"]) {
+    let queried = false;
+
+    const mockDB = {
+      prepare() {
+        queried = true;
+        return {
+          bind() {
+            return {
+              async first() {
+                // Simulates no valid session returned by D1.
+                return null;
+              }
+            };
+          }
+        };
+      }
+    };
+
+    const request = new Request(
+      "https://example.com/api/auth/me",
+      {
+        headers: {
+          Cookie: `jubilee_session=${token}`
+        }
+      }
+    );
+
+    const response = await worker.fetch(request, {
+      DB: mockDB
+    });
+
+    assert.equal(response.status, 401, scenario);
+    assert.deepEqual(await response.json(), {
+      authenticated: false
+    });
+    assert.equal(queried, true);
+  }
+});
