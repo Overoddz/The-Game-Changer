@@ -36,3 +36,7 @@ test("session tokens are unique and hashable", async () => {
   assert.notEqual(first, second);
 
   const hash = await hashSessionToken(first);
+  assert.equal(hash.length, 64);
+  assert.notEqual(hash, first);
+  assert.equal(hash, await hashSessionToken(first));
+});
