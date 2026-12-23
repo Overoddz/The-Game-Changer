@@ -4,6 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test src/auth.test.js"
+    "test": "node --test src/auth.test.js",
+    "test:integration": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.0",
+    "@cloudflare/vitest-plugin": "^1.4.0"
   }
 }
