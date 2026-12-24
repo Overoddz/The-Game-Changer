@@ -13,5 +13,13 @@
       "database_id": "a2efd752-d660-4e6f-b57b-bb5ee4ce1826"
     }
   ],
-  "previews": {}
+  "previews": {
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "game-changer-jubilee-test",
+      "database_id": "1ee07817-d525-4d92-8db4-b101c8d4baac"
+    }
+  ]
+}
 }
