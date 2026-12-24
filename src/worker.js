@@ -1,3 +1,4 @@
+import { getCJProducts } from "./cj-dropshipping.js";
 import {
   hashPassword,
   verifyPassword,
@@ -14,13 +15,42 @@ export default {
         status: "ok",
         databaseConfigured: Boolean(env.DB)
       });
-    }
+    }if (url.pathname === "/api/cj/products") {
+  if (request.method !== "GET") {
+    return Response.json(
+      { error: "Method not allowed" },
+      { status: 405 }
+    );
+  }
+
+  if (!env.CJ_ACCESS_TOKEN) {
+    return Response.json(
+      { error: "CJ integration not configured" },
+      { status: 503 }
+    );
+  }
+
+  try {
+    const products = await getCJProducts(
+      env.CJ_ACCESS_TOKEN,
+      { page: 1, size: 10 }
+    );
+
+    return Response.json({ products });
+  } catch (error) {
+    console.error("CJ product request failed");
+    return Response.json(
+      { error: "CJ products temporarily unavailable" },
+      { status: 502 }
+    );
+  }
+}
 if (url.pathname === "/api/listings") {
   if (request.method !== "GET") {
     return Response.json(
       { error: "Method not allowed" },
       { status: 405 }
-    );f
+    );
   }
 
   if (!env.DB) {
