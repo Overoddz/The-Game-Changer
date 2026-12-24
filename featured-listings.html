@@ -30,7 +30,23 @@ small{color:#cbd5e1}
 <p><small>Verified ratings, moderation, and account-linked reviews require backend integration.</small></p>
 </main>
 <script>
-const listings = [];
+const listings = [
+  {
+    id: "island-motorcycle-1",
+    title: "Island Powersports Motorcycle",
+    price: "Retail price pending verification"
+  },
+  {
+    id: "island-atv-1",
+    title: "Island Powersports Polaris ATV",
+    price: "Retail price pending verification"
+  },
+  {
+    id: "island-watercraft-1",
+    title: "Island Powersports Sea-Doo Watercraft",
+    price: "Retail price pending verification"
+  }
+];
 const root = document.getElementById("listings");
 
 function renderListings(){
