@@ -20,7 +20,7 @@ if (url.pathname === "/api/listings") {
     return Response.json(
       { error: "Method not allowed" },
       { status: 405 }
-    );f
+    );
   }
 
   if (!env.DB) {
