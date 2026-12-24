@@ -1,8 +1,17 @@
 {
   "name": "the-game-changer",
   "compatibility_date": "2026-12-17",
+  "main": "worker.js",
   "assets": {
-    "directory": "./"
+    "directory": "./",
+    "binding": "ASSETS"
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "game-changer-garages",
+      "database_id": "a2efd752-d660-4e6f-b57b-bb5ee4ce1826"
+    }
+  ],
   "previews": {}
 }
