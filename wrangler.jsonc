@@ -1,8 +1,17 @@
 {
   "name": "the-game-changer",
   "compatibility_date": "2026-12-17",
+  "main": "src/worker.js",
   "assets": {
-    "directory": "./"
+    "directory": "./",
+    "binding": "ASSETS"
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "game-changer-jubilee-test",
+      "database_id": "1ee07817-d525-4d92-8db4-b101c8d4baac"
+    }
+  ],
   "previews": {}
 }
