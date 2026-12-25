@@ -640,7 +640,11 @@ if (request.method === "DELETE") {
     .on("body", {
       element(element) {
         element.append(
-          '<script src="/Download the enhancement file.js" defer></script>',
+  '<script src="/Download%20the%20enhancement%20file.js" defer></script>' +
+  '<script src="/game-changer-launch-additions.js" defer></script>',
+  { html: true }
+);
+          '<script src="/game-changer-launch-additions.js" defer></script>',
           { html: true }
         );
       }
