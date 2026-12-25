@@ -644,13 +644,10 @@ if (request.method === "DELETE") {
   '<script src="/game-changer-launch-additions.js" defer></script>',
   { html: true }
 );
-          '<script src="/game-changer-launch-additions.js" defer></script>',
-          { html: true }
-        );
       }
     })
     .transform(response);
 }
-    return env.ASSETS.fetch(request);
+return env.ASSETS.fetch(request);
   }
 };
