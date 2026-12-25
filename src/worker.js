@@ -628,6 +628,24 @@ if (request.method === "DELETE") {
     status: response.status,
     headers
   });
+}if (
+  request.method === "GET" &&
+  (url.pathname === "/" || url.pathname === "/index.html")
+) {
+  const response = await env.ASSETS.fetch(request);
+
+  if (!response.ok) return response;
+
+  return new HTMLRewriter()
+    .on("body", {
+      element(element) {
+        element.append(
+          '<script src="/first-era-launch-fixes.js" defer></script>',
+          { html: true }
+        );
+      }
+    })
+    .transform(response);
 }
     return env.ASSETS.fetch(request);
   }
