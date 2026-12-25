@@ -640,7 +640,7 @@ if (request.method === "DELETE") {
     .on("body", {
       element(element) {
         element.append(
-          '<script src="/first-era-launch-fixes.js" defer></script>',
+          '<script src="/Download the enhancement file.js" defer></script>',
           { html: true }
         );
       }
