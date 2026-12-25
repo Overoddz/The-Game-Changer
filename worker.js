@@ -25,7 +25,15 @@ export default {
         );
       }
     }
-
+if (url.pathname === "/api/status") {
+  return Response.json({
+    ok: true,
+    application: "The Game Changer | Jubilee 3025",
+    backend: "worker-active",
+    databaseConfigured: Boolean(env.DB),
+    version: "backend-integration"
+  });
+}
     return env.ASSETS.fetch(request);
   }
 };
