@@ -2,3 +2,5 @@
 .wrangler/
 wrangler.jsonc
 .assetsignore
+README*.txt
+*\[1\]*
