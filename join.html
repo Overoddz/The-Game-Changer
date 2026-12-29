@@ -5,7 +5,32 @@
 </style></head>
 <body><header><strong>✦ GAME CHANGER : JUBILEE 3025</strong><a href="index.html">← Return to the Portal</a></header>
 <main><div class="eyebrow">Your signal begins here • The Quantum Nexus</div><h1>JOIN THE CONNECTION.</h1><p>No purchase necessary. Register to receive a personal GC reference code and become a glowing point in the Nexus. Private names and emails are not displayed in the public dot list.</p>
-<div class="layout"><section class="panel"><h2>Become a Game Changer</h2><form id="memberForm"><label for="email">Email address</label><input id="email" name="email" type="email" required autocomplete="email" maxlength="254" placeholder="you@example.com"><label for="password">Password (at least 8 characters)</label><input id="password" name="password" type="password" minlength="8" maxlength="128" required autocomplete="new-password" placeholder="Create or enter your password"><div class="actions"><button id="register" type="submit">Create my GC dot</button><button id="login" type="button" class="secondary">Sign in</button><button id="logout" type="button" class="secondary" hidden>Sign out</button></div></form><div id="status" class="status" role="status" aria-live="polite">Setup required before signups can begin.</div><div class="notice"><strong>Privacy by design.</strong><br>Reference codes can appear publicly; account email addresses remain private. Referrals and visibility controls are still under development.</div></section>
+<div class="layout"><section class="panel"><h2>Become a Game Changer</h2><form id="memberForm"><label for="email">Email address</label><input id="email" name="email" type="email" required autocomplete="email" maxlength="254" placeholder="you@example.com"><label for="password">Password (at least 8 characters)</label><input id="password" name="password" type="password" minlength="8" maxlength="128" required autocomplete="new-password" placeholder="Create or enter your password">
+<label for="accountType">Account type</label>
+<select id="accountType" name="accountType" required
+  style="width:100%;padding:13px;background:#061624;color:white;border:1px solid #75b9ce;border-radius:11px">
+  <option value="personal">Personal account</option>
+  <option value="freelancer">Freelancer / Professional</option>
+  <option value="creator">Creator / Artist</option>
+  <option value="influencer">Influencer</option>
+  <option value="public_figure">Celebrity / Public Figure</option>
+  <option value="business">Business / Dealership</option>
+  <option value="organization">Organization / Nonprofit</option>
+  <option value="brand">Brand / Creative Identity</option>
+</select>
+
+<label for="profileVisibility">Profile visibility</label>
+<select id="profileVisibility" name="profileVisibility"
+  style="width:100%;padding:13px;background:#061624;color:white;border:1px solid #75b9ce;border-radius:11px">
+  <option value="private">Private</option>
+  <option value="public">Public</option>
+</select>
+
+<p style="font-size:13px">
+  Verification badges are issued only after identity or
+  business verification and approval. Selecting an account
+  type does not grant verified status.
+</p><div class="actions"><button id="register" type="submit">Create my GC dot</button><button id="login" type="button" class="secondary">Sign in</button><button id="logout" type="button" class="secondary" hidden>Sign out</button></div></form><div id="status" class="status" role="status" aria-live="polite">Setup required before signups can begin.</div><div class="notice"><strong>Privacy by design.</strong><br>Reference codes can appear publicly; account email addresses remain private. Referrals and visibility controls are still under development.</div></section>
 <aside class="panel"><h2>Your Quantum Signal</h2><div class="nexus" aria-hidden="true"><span class="orbit"></span><span class="orb"></span></div><p>Your reference code</p><div id="myCode" class="code">Not signed in</div><h3>Public Nexus dots</h3><div id="dots" class="dots"><small>Waiting for connection...</small></div><div class="actions"><button type="button" class="secondary" id="refresh">Refresh dots</button></div></aside></div></main><footer>The Game Changer • Jubilee 3025 • Early signup prototype</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -18,7 +43,19 @@ const say=(msg)=>{status.textContent=msg;};
 function busy(on){btn.disabled=on;login.disabled=on;byId('refresh').disabled=on;}
 async function loadDots(){if(!client)return; dots.textContent='Loading public dots...'; const {data,error}=await client.from('quantum_dots').select('reference_code,node_type').order('reference_code',{ascending:true}).limit(50);if(error){dots.textContent='Could not load dots: '+error.message;return;} dots.replaceChildren();if(!data.length){dots.textContent='No member dots yet. Be the first!';return;}data.forEach(d=>{let row=document.createElement('div');row.className='dot';let spark=document.createElement('span');spark.className='spark';if(d.node_type==='business'){spark.style.background='#c586ff';spark.style.boxShadow='0 0 10px #c586ff';}let text=document.createElement('span');text.textContent=d.reference_code;row.append(spark,text);dots.append(row);});}
 async function updateUser(){if(!client)return;const {data:{user},error}=await client.auth.getUser();if(error||!user){myCode.textContent='Not signed in';logout.hidden=true;return;}logout.hidden=false;const {data,error:dbError}=await client.from('quantum_dots').select('reference_code').eq('user_id',user.id).maybeSingle();myCode.textContent=dbError?'Unable to load code':(data?.reference_code || 'Code pending');}
-async function register(e){e.preventDefault();if(!client)return;busy(true);try{const email=byId('email').value.trim(),password=byId('password').value;if(!email||password.length<8){say('Enter a valid email and password of at least eight characters.');return;}const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+"/The-Game-Changer/"}});if(error)throw error;say(data.session?'Registration complete. Your Nexus code is loading.':'Check your email to confirm your registration, then return and sign in.');byId('password').value='';await updateUser();await loadDots();}catch(err){say('Registration failed: '+err.message);}finally{busy(false);}}
+async function register(e){e.preventDefault();if(!client)return;busy(true);try{const email=byId('email').value.trim(),password=byId('password').value;if(!email||password.length<8){say('Enter a valid email and password of at least eight characters.');return;}const {data,error}=await client.auth.signUp({
+  email,
+  password,
+  options: {
+    emailRedirectTo:
+      window.location.origin + "/The-Game-Changer/",
+    data: {
+      account_type: byId('accountType').value,
+      profile_visibility: byId('profileVisibility').value,
+
+    }
+  }
+});if(error)throw error;say(data.session?'Registration complete. Your Nexus code is loading.':'Check your email to confirm your registration, then return and sign in.');byId('password').value='';await updateUser();await loadDots();}catch(err){say('Registration failed: '+err.message);}finally{busy(false);}}
 async function signIn(){if(!client)return;busy(true);try{const email=byId('email').value.trim(),password=byId('password').value;if(!email||!password){say('Enter your email and password to sign in.');return;}const {error}=await client.auth.signInWithPassword({email,password});if(error)throw error;byId('password').value='';say('Signed in successfully.');await updateUser();await loadDots();}catch(err){say('Sign-in failed: '+err.message);}finally{busy(false);}}
 form.addEventListener('submit',register);login.addEventListener('click',signIn);logout.addEventListener('click',async()=>{if(!client)return;await client.auth.signOut();say('Signed out.');await updateUser();});byId('refresh').addEventListener('click',loadDots);
 if(!configured){busy(true);say('SETUP REQUIRED: Open join.html in a text editor and replace PASTE_YOUR_SB_PUBLISHABLE_KEY_HERE with your Supabase Publishable Key. Upload only when configured.');dots.textContent='Not connected yet.';}else if(!window.supabase?.createClient){busy(true);say('Could not load the Supabase JavaScript library. Check your internet connection.');}else{client=window.supabase.createClient(PROJECT_URL,PUBLISHABLE_KEY);say('Ready. Register or sign in.');client.auth.onAuthStateChange(()=>{setTimeout(()=>{updateUser();loadDots();},0);});updateUser();loadDots();}
