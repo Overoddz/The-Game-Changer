@@ -1,0 +1,30 @@
+/* THE GAME CHANGER | JUBILEE 3025 | Full Throttle visual repair
+   Additive, conservative shared styles. Keep a backup of the original style.css. */
+:root{color-scheme:dark;--bg:#070e20;--surface:#152a49;--surface2:#101d36;--line:#355a83;--text:#f6f9ff;--muted:#b6c9e0;--cyan:#8ce0ff;--gold:#ffd24a}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.55;overflow-x:hidden}
+a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
+img,video,iframe{max-width:100%}img{height:auto}button,input,select,textarea{font:inherit}
+button,.btn,[role=button]{cursor:pointer}button,.btn{border:1px solid #5b8bb7;border-radius:10px;padding:10px 15px;background:#1b4d7e;color:white;display:inline-block;text-decoration:none}button:hover,.btn:hover{filter:brightness(1.13)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+header,nav{max-width:100%}header{background:#08142b;border-bottom:1px solid var(--line)}nav{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:12px 18px}nav a{font-weight:650}
+main{width:min(100%,1240px);margin-inline:auto;padding:clamp(16px,3vw,32px)}
+section{min-width:0}h1,h2,h3{line-height:1.15;overflow-wrap:break-word}h1{font-size:clamp(2.1rem,5.8vw,4.6rem)}h2{font-size:clamp(1.5rem,3.5vw,2.7rem)}p{overflow-wrap:break-word}
+.card{background:linear-gradient(150deg,var(--surface),var(--surface2));padding:18px;border-radius:14px;border:1px solid var(--line);min-width:0;overflow:hidden}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:15px}
+.card img{display:block;max-width:100%;border-radius:10px;object-fit:contain}
+.hero{position:relative;isolation:isolate;overflow:hidden;border-radius:16px;min-height:360px;padding:clamp(24px,5vw,70px);display:flex;align-items:center;background-position:center;background-size:cover}
+.hero::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#061022d9,#06102233)}
+.hero h1{max-width:950px;margin:0 0 20px;font-weight:900;letter-spacing:-.035em}
+.hot-rides,.hot-rides-gallery,.hot-gallery{display:flex;gap:14px;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x proximity;scrollbar-width:none;padding-bottom:8px}
+.hot-rides::-webkit-scrollbar,.hot-rides-gallery::-webkit-scrollbar,.hot-gallery::-webkit-scrollbar{display:none}
+.hot-rides>* ,.hot-rides-gallery>* ,.hot-gallery>*{flex-shrink:0;scroll-snap-align:start}
+/* Preserve headline styling independently from horizontally scrolling galleries */
+h1 .hot,.hero h1 .hot{overflow:visible;scroll-snap-type:none}
+.ghost{position:fixed;bottom:15px;right:15px;width:70px;max-width:22vw;z-index:60}.ghost img{width:100%;display:block}
+.ghost-panel{position:fixed;right:15px;bottom:100px;z-index:61;width:min(340px,calc(100vw - 30px));max-height:65vh;overflow:auto;background:#122747;border:1px solid #68c2f2;border-radius:15px;padding:16px;box-shadow:0 12px 40px #0009}
+.ghost-panel[hidden]{display:none!important}
+video{border-radius:12px;background:#000}footer{padding:25px 18px;color:var(--muted);text-align:center}
+@media(max-width:650px){nav{gap:8px}nav a{font-size:.9rem}.hero{min-height:280px}.card{padding:14px}.ghost{width:56px}.ghost-panel{bottom:82px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}

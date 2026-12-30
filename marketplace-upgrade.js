@@ -1,0 +1,1 @@
+document.getElementById('preview').onclick=()=>{let o=document.getElementById('out');o.replaceChildren();let h=document.createElement('h2');h.textContent=document.getElementById('title').value||'Untitled draft';let p=document.createElement('p');p.textContent=document.getElementById('cat').value+' • '+document.getElementById('desc').value;o.append(h,p)}
