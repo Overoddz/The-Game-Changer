@@ -1,6 +1,9 @@
 name: Assemble First Era Review ZIP
 
 on:
+  push:
+    branches:
+      - jubilee-3025-full-launch
   workflow_dispatch:
 
 permissions:
