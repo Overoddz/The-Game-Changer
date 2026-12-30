@@ -1,0 +1,27 @@
+name: Assemble First Era Review ZIP
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Assemble all existing files
+        run: python assemble.py . dist
+
+      - name: Upload complete review ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: Game-Changer-First-Era-Complete-Review
+          path: Game_Changer_First_Era_Complete_Review.zip
+          retention-days: 14
