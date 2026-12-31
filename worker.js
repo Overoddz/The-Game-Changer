@@ -1,8 +1,10 @@
-
+import { videoPostcardApi } from "./video-postcards-api.js";
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-
+if (url.pathname.startsWith("/api/video-postcards/")) {
+  return videoPostcardApi(request, env);
+}
     if (url.pathname === "/api/health") {
       if (!env.DB) {
         return Response.json(
