@@ -170,6 +170,85 @@ header {
   .machine-section .grid {
     grid-template-columns: 1fr;
   }
+}/* JUBILEE 3025 - QUANTUM COMMAND HEADER */
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: rgba(2, 12, 32, .96);
+  border-bottom: 2px solid #36dfff;
+  box-shadow: 0 8px 35px #0009, 0 0 25px #00bfff44;
+  backdrop-filter: blur(18px);
+}
+
+header .nav {
+  max-width: 1500px;
+  margin: auto;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+header .brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #fff;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+header .brand img {
+  width: 70px;
+  max-height: 58px;
+  object-fit: contain;
+}
+
+header nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+header nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px;
+  min-height: 40px;
+  border: 1px solid #40dfff88;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #103c66, #041b36);
+  color: #e8faff;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .2s, box-shadow .2s;
+}
+
+header nav a:hover,
+header nav a:focus-visible {
+  background: #0876a8;
+  box-shadow: 0 0 20px #31dfff99;
+}
+
+@media (max-width: 850px) {
+  header .nav,
+  header nav {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  header nav a {
+    transition: none;
+  }
 }</style></head><body><header><div class="nav"><a class="brand" href="index.html"><img src="gc-logo.webp" alt="Game Changer logo">JUBILEE<br>3025</a><nav><a href="index.html">Full Throttle</a><a href="marketplace.html">Marketplace</a><a href="postcards.html">Postcards</a><a href="music-hall.html">Music Hall</a><a href="quantum-nexus.html">Nexus</a><a href="arcade.html">Arcade</a><a href="scanner.html">Scanner</a><a href="site-map.html">More</a></nav></div></header><main><section class="hero"><div><span class="eyebrow">FIRST ERA • THE FUTURE OF POWERSPORTS</span><h1>No limits.<br><span class="gold">Full throttle.</span></h1><p>Ride, connect, create, celebrate and discover the Jubilee 3025 universe.</p><div class="actions"><a class="btn primary" href="marketplace.html">Explore the Marketplace</a><a class="btn" href="home.html">Enter Home Hub</a></div></div></section><section class="section machine-section"><h2>Choose your machine</h2><div class="grid"><a class="tile" style="background-image:url(gc-motorcycle-white.png.jpg)" href="marketplace.html"><span>Motorcycles →</span></a><a class="tile"
    style="background-image:url(gc-dirt-bike.webp)"
    href="marketplace.html">
