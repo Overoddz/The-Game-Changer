@@ -34,4 +34,73 @@
 
   return [...all.values()];
 }function chosenProduct(){return catalog().find(p=>p.id===val('productId'))||null}function populate(){const sel=$('productId'),prior=sel.value;sel.replaceChildren();const first=document.createElement('option');first.value='';first.textContent='Choose an approved website listing';sel.append(first);catalog().forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.name.slice(0,120);sel.append(o)});if(catalog().some(p=>p.id===prior))sel.value=prior}function render(){const t=val('type'),scene=val('scene');$('front').className='face front '+scene;$('titleview').textContent=val('title')||'A postcard for you';$('messageview').textContent=val('message')||'Your message here';$('fromview').textContent='From: '+val('from');$('toview').textContent=val('to');$('productfields').classList.toggle('hide',t==='personal');const item=t==='personal'?null:chosenProduct();$('productview').textContent=item?item.name:'';$('productlink').classList.toggle('hide',!item);if(item)$('productlink').href='partner-brands.html#product='+encodeURIComponent(item.id);$('front').classList.toggle('hide',side!=='front');$('back').classList.toggle('hide',side!=='back');$('frontbtn').setAttribute('aria-pressed',String(side==='front'));$('backbtn').setAttribute('aria-pressed',String(side==='back'));const chosen=localImage||artwork[scene];$('art').classList.toggle('hide',!chosen);if(chosen)$('art').src=chosen}function generate(){if(!val('title')||!val('message')){$('status').textContent='Add a headline and a message.';return ''}if(val('type')!=='personal'&&!chosenProduct()){$('status').textContent='Choose a product from the approved website catalog first.';return ''}if(location.protocol==='file:'){$('status').textContent='Local preview: publish to a separate test URL before sharing links.';return ''}const d={v:2};ids.forEach(k=>d[k]=val(k));const u=location.href.split('#')[0]+'#card='+encodeURIComponent(JSON.stringify(d));if(u.length>2500){$('status').textContent='Shorten your message to make a reliable link.';return ''}$('url').value=u;$('status').textContent='Share link ready. Local image is not included.';return u}function load(){if(!location.hash.startsWith('#card='))return;try{const d=JSON.parse(decodeURIComponent(location.hash.slice(6)));if(d.v!==2||!['personal','marketplace','combined'].includes(d.type)||!['sunrise','portal','night','market','premiumGlow','plusNebula','horizonHybridLake','horizonHybridCoast','auroraHybridSignal','auroraHybridCity'].includes(d.scene))throw Error('invalid');ids.forEach(k=>{if(k==='productId')return;if(typeof d[k]==='string')$(k).value=d[k].slice(0,$(k).maxLength>0?$(k).maxLength:350)});populate();if(typeof d.productId==='string'&&catalog().some(p=>p.id===d.productId))$('productId').value=d.productId;if(['plusNebula','auroraHybridSignal','auroraHybridCity'].includes(d.scene))$('tier').value='plus';else if(['premiumGlow','horizonHybridLake','horizonHybridCoast'].includes(d.scene))$('tier').value='premium';$('url').value=location.href}catch{$('status').textContent='Invalid postcard link.'}}ids.forEach(k=>$(k).addEventListener('input',()=>{$('url').value='';render()}));$('type').addEventListener('change',()=>{if(val('type')==='marketplace')$('scene').value='market';else if(val('type')==='combined')$('scene').value='portal';else $('scene').value='sunrise';localImage='';$('upload').value='';$('url').value='';render()});$('scene').addEventListener('change',()=>{localImage='';$('upload').value='';render()});function setTier(){const tier=val('tier'),available=tier==='free'?['sunrise','portal','night','market']:tier==='premium'?['sunrise','portal','night','market','premiumGlow','horizonHybridLake','horizonHybridCoast']:['sunrise','portal','night','market','premiumGlow','plusNebula','horizonHybridLake','horizonHybridCoast','auroraHybridSignal','auroraHybridCity'];Array.from($('scene').options).forEach(o=>o.disabled=!available.includes(o.value));if(!available.includes(val('scene')))$('scene').value='sunrise';$('tierinfo').textContent=tier==='free'?'Free preview: all core postcard types, editing and four base scenes.':tier==='premium'?'Premium preview: all Free features, Golden Horizon, and two hybrid designs.':'Premium Plus preview: all Free and Premium features, Golden Aurora, and two more hybrid designs.';render()}$('tier').addEventListener('change',setTier);setTier();$('upload').addEventListener('change',e=>{const file=e.target.files[0];if(!file){localImage='';render();return}if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>8*1024*1024){$('status').textContent='Choose a PNG, JPG or WebP under 8 MB.';return}const reader=new FileReader();reader.onload=()=>{localImage=String(reader.result);$('status').textContent='Local artwork preview loaded. It will not travel with the share link.';render()};reader.readAsDataURL(file)});$('frontbtn').addEventListener('click',()=>{side='front';render()});$('backbtn').addEventListener('click',()=>{side='back';render()});$('create').addEventListener('click',generate);$('copy').addEventListener('click',async()=>{const u=val('url')||generate();if(!u)return;try{await navigator.clipboard.writeText(u);$('sharestatus').textContent='Copied!'}catch{$('url').select();$('sharestatus').textContent='Select and copy the highlighted link manually.'}});$('share').addEventListener('click',async()=>{const u=val('url')||generate();if(!u)return;if(navigator.share){try{await navigator.share({title:'Game Changer Postcard',url:u})}catch(e){if(e.name!=='AbortError')$('sharestatus').textContent='Use Copy link instead.'}}else $('sharestatus').textContent='Use Copy link instead.'});$('print').addEventListener('click',()=>window.print());populate();load();render()})();
-</script><script src="Download the Postcard Listing Bridge.js"></script><script src="Download the JavaScript file.js"></script></body></html>
+</script><script src="Download the Postcard Listing Bridge.js"></script><script src="Download the JavaScript file.js"></script>{`<style>
+body.postcard-open header,
+body.postcard-open .eyebrow,
+body.postcard-open h1,
+body.postcard-open .lead,
+body.postcard-open .editor,
+body.postcard-open .sharebox,
+body.postcard-open footer,
+body.postcard-open .panel > .small {
+  display: none !important;
+}
+body.postcard-open main {
+  max-width: 1200px;
+  min-height: 100vh;
+  display: grid;
+  align-items: center;
+  padding: 20px;
+}
+body.postcard-open .layout {
+  display: block;
+  margin: 0;
+}
+body.postcard-open .layout > .panel {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+body.postcard-open .preview {
+  width: 100%;
+  max-width: 1100px;
+  margin: auto;
+  aspect-ratio: 1.52;
+}
+body.postcard-open .headline {
+  font-size: clamp(22px, 4vw, 52px);
+}
+body.postcard-open .back .message {
+  font-size: clamp(13px, 2.2vw, 28px);
+}
+body.postcard-open .previewlabel {
+  max-width: 1100px;
+  margin: 0 auto 18px;
+}
+@media(max-width:600px) {
+  body.postcard-open main { padding: 10px; }
+  body.postcard-open .preview { border-width: 3px; }
+  body.postcard-open .back { padding: 4%; gap: 3%; }
+</style>
+<script>
+(function () {
+  function showRecipientView() {
+    const shared = location.hash.startsWith('#card=');
+    if (!shared) return;
+    try {
+      const data = JSON.parse(
+        decodeURIComponent(location.hash.slice(6))
+      );
+      if (data.v !== 2) return;
+      document.body.classList.add('postcard-open');
+      document.title = 'A Postcard for You | Jubilee 3025';
+      const heading = document.querySelector('.previewlabel h2');
+      if (heading) heading.textContent = 'A Postcard for You';
+    } catch (error) {
+      console.warn('Invalid postcard link');
+    }
+  }
+  showRecipientView();
+  window.addEventListener('hashchange', showRecipientView);
+})();
+</script></body></html>
