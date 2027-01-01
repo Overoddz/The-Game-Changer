@@ -79,3 +79,44 @@
     player.replaceChildren(); note.textContent = '';
   });
 })();
+// Major Barkley featured music selection
+(() => {
+  const tracks = [
+    ["The Future is Calling", "RJ6z7R1a_1A"],
+    ["DJ BARK - Your Time Is Upon Us", "ZCRntV6uLWo"],
+    ["The Rigged Carnival", "hojqAcyAYgU"],
+    ["Golden Nuts Are Shining So Bright", "GfeIBWlsN4M"]
+  ];
+
+  function init() {
+    const field = document.querySelector(
+      'input[type="url"], input[placeholder*="YouTube"]'
+    );
+    if (!field || document.getElementById("barkleyTracks")) return;
+
+    const select = document.createElement("select");
+    select.id = "barkleyTracks";
+    select.setAttribute("aria-label", "Choose Major Barkley music");
+
+    select.add(new Option("Choose Major Barkley music", ""));
+
+    tracks.forEach(([title, id]) => {
+      select.add(new Option(title, id));
+    });
+
+    select.addEventListener("change", () => {
+      if (!select.value) return;
+      field.value = "https://www.youtube.com/watch?v=" + select.value;
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      field.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+
+    field.parentElement.insertBefore(select, field);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
