@@ -1,0 +1,77 @@
+name: First Era sitewide theme review
+on:
+  workflow_dispatch:
+  push:
+    branches: [first-era-3025-next-generation]
+    paths: [.github/workflows/first-era-sitewide-review.yml]
+permissions:
+  contents: read
+jobs:
+  build-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: first-era-3025-next-generation
+      - name: Build isolated unified-theme review
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/first-era-review"
+          cp -a . "$RUNNER_TEMP/first-era-review/site"
+          cd "$RUNNER_TEMP/first-era-review/site"
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          from html import escape
+          root = Path('.')
+          source = (root / 'index.html').read_text(encoding='utf-8')
+          def block(text, tag):
+              m = re.search(r'<'+tag+r'\b[^>]*>.*?</'+tag+r'\s*>', text, re.I | re.S)
+              if not m: raise SystemExit('Missing canonical '+tag+' in index.html')
+              return m.group(0)
+          header, footer = block(source,'header'), block(source,'footer')
+          # Keep all destination links and artwork from the approved index.
+          # Give shared header/footer a unique wrapper for scoped styling.
+          header = re.sub(r'<header\b', '<header data-first-era-shared="true"', header, count=1, flags=re.I)
+          footer = re.sub(r'<footer\b', '<footer data-first-era-shared="true"', footer, count=1, flags=re.I)
+          report = ['FIRST ERA SITE-WIDE THEME REVIEW', 'Source: first-era-3025-next-generation', 'This ZIP is a REVIEW ONLY. No production deployment or GitHub commit.', '']
+          updated, skipped = [], []
+          for path in sorted(root.glob('*.html')):
+              if path.name == 'index.html':
+                  continue
+              original = path.read_text(encoding='utf-8', errors='replace')
+              # Exclude admin, checkout, account dashboards and any page with no safe semantic boundaries.
+              if path.name in {'admin.html','seller-dashboard.html','publisher-dashboard.html','join.html'}:
+                  skipped.append((path.name,'sensitive page; manual review required'))
+                  continue
+              hm = re.search(r'<header\b[^>]*>.*?</header\s*>',original,re.I|re.S)
+              fm = re.search(r'<footer\b[^>]*>.*?</footer\s*>',original,re.I|re.S)
+              if not hm or not fm or original.lower().count('<header') != 1 or original.lower().count('<footer') != 1:
+                  skipped.append((path.name,'missing or ambiguous header/footer'))
+                  continue
+              # Replace in reverse offset order, preserving all other bytes/text.
+              replacements = [(hm.start(),hm.end(),header),(fm.start(),fm.end(),footer)]
+              changed = original
+              for a,b,new in sorted(replacements,reverse=True): changed = changed[:a]+new+changed[b:]
+              if 'href="style.css"' not in changed and "href='style.css'" not in changed:
+                  changed, count = re.subn(r'</head\s*>','<link rel="stylesheet" href="style.css"></head>',changed,count=1,flags=re.I)
+                  if not count:
+                      skipped.append((path.name,'no head element; skipped'))
+                      continue
+              path.write_text(changed,encoding='utf-8')
+              updated.append(path.name)
+          css_path = root/'style.css'
+          css = css_path.read_text(encoding='utf-8')
+          css += '''\n/* First Era shared header/footer review: scoped to standardized markup */\nheader[data-first-era-shared="true"]{position:relative;z-index:20;background:#020c20f5;border-bottom:2px solid #36dfff;box-shadow:0 8px 35px #0009}\nheader[data-first-era-shared="true"] .nav{max-width:1500px;margin:auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}\nheader[data-first-era-shared="true"] .brand{display:flex;align-items:center;gap:12px;color:#fff;font-weight:900;text-decoration:none}\nheader[data-first-era-shared="true"] .brand img{width:70px;max-height:58px;object-fit:contain}\nheader[data-first-era-shared="true"] nav{display:flex;flex-wrap:wrap;gap:8px}\nheader[data-first-era-shared="true"] nav a{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;min-height:40px;border:1px solid #40dfff88;border-radius:999px;background:linear-gradient(135deg,#103c66,#041b36);color:#e8faff;font-size:13px;font-weight:700;text-decoration:none}\nfooter[data-first-era-shared="true"] nav{justify-content:center}\n@media(max-width:850px){header[data-first-era-shared="true"] .nav,header[data-first-era-shared="true"] nav{justify-content:center}}\n'''
+          css_path.write_text(css,encoding='utf-8')
+          report += ['Updated pages ('+str(len(updated))+'):']+updated+['','Skipped pages ('+str(len(skipped))+'):']+[n+': '+reason for n,reason in skipped]
+          report += ['', 'Verification required: all links, Ghost interactions, mobile layout, account and admin pages.', 'No backend services were enabled by this review.']
+          (root/'FIRST_ERA_THEME_REVIEW_REPORT.txt').write_text('\n'.join(report)+'\n',encoding='utf-8')
+          print('\n'.join(report))
+          PY
+          cd "$RUNNER_TEMP/first-era-review"
+          zip -qr "$GITHUB_WORKSPACE/first-era-sitewide-review.zip" site -x 'site/.git/*'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: first-era-sitewide-review
+          path: first-era-sitewide-review.zip
