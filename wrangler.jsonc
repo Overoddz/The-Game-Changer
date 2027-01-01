@@ -20,6 +20,12 @@
     }
   ],
   "previews": {
+  "r2_buckets": [
+  {
+    "binding": "VIDEO_BUCKET",
+    "bucket_name": "game-changer-video-postcards"
+  }
+],
   "d1_databases": [
     {
       "binding": "DB",
