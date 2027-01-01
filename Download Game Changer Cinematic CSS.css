@@ -1,7 +1,14 @@
 /* The Game Changer | First Era cinematic enhancement
    Additive stylesheet. Load AFTER style.css. Does not alter scripts, links or assets. */
-:root{color-scheme:dark;--gc-bg:#060d1b;--gc-panel:#101e35;--gc-blue:#55d9ff;--gc-gold:#f4c96a;--gc-text:#f4f8ff;--gc-muted:#bacbe0}
-body{background:radial-gradient(ellipse at 80% 0%,#17395a 0%,transparent 45%),linear-gradient(150deg,#050c1b,#101c31 65%,#090e1a);color:var(--gc-text);font-family:Inter,Segoe UI,Arial,sans-serif;line-height:1.55}
+:root {
+  color-scheme: dark;
+  --gc-bg: #070e20;
+  --gc-panel: #152a49;
+  --gc-blue: #8ce0ff;
+  --gc-gold: #ffd24a;
+  --gc-text: #f6f9ff;
+  --gc-muted: #b6c9e0;
+}body{background:radial-gradient(ellipse at 80% 0%,#17395a 0%,transparent 45%),linear-gradient(150deg,#050c1b,#101c31 65%,#090e1a);color:var(--gc-text);font-family:Inter,Segoe UI,Arial,sans-serif;line-height:1.55}
 h1,h2,h3{color:var(--gc-text);letter-spacing:.015em;text-wrap:balance}h1{line-height:1.1}a{color:var(--gc-blue)}a:hover{color:#fff}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gc-gold);outline-offset:3px}
 header,nav,.navbar,.site-header{background:rgba(5,13,29,.89);border-bottom:1px solid rgba(85,217,255,.25);backdrop-filter:blur(14px)}
 nav a,.navbar a,.site-header a{color:var(--gc-text);text-decoration:none}nav a:hover,.navbar a:hover{color:var(--gc-gold)}
@@ -16,3 +23,12 @@ img,video{max-width:100%;height:auto}video{border-radius:12px}
 small,.muted,.subtitle{color:var(--gc-muted)}
 @media(max-width:720px){h1{font-size:clamp(1.8rem,8vw,3rem)}.card,.tile,.panel{border-radius:14px}nav{overflow-wrap:anywhere}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+/* JUBILEE 3025 | FIRST ERA UNIFIED THEME */
+:root {
+  --gc-bg: var(--bg);
+  --gc-panel: var(--surface);
+  --gc-blue: var(--cyan);
+  --gc-gold: var(--gold);
+  --gc-text: var(--text);
+  --gc-muted: var(--muted);
+}
