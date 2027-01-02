@@ -1,10 +1,41 @@
-import { getCJProducts } from "./cj-dropshipping.js";
+import { getCJProducts, getCJAccessToken } from "./cj-dropshipping.js";
 import {
   hashPassword,
   verifyPassword,
   createSessionToken,
   hashSessionToken
 } from "./auth.js";
+
+let cjTokenCache = null;
+let cjTokenExpiry = 0;
+let cjTokenRequest = null;
+
+async function getCachedCJToken(env) {
+  if (!env.CJ_API_KEY) {
+    throw new Error("CJ API key is not configured");
+  }
+
+  if (cjTokenCache && Date.now() < cjTokenExpiry) {
+    return cjTokenCache;
+  }
+
+  if (!cjTokenRequest) {
+    cjTokenRequest = getCJAccessToken(env.CJ_API_KEY)
+      .then(data => {
+        cjTokenCache = data.accessToken;
+        const expiry = Date.parse(data.accessTokenExpiryDate);
+        cjTokenExpiry = Number.isFinite(expiry)
+          ? expiry - 86400000
+          : Date.now() + 3600000;
+        return cjTokenCache;
+      })
+      .finally(() => {
+        cjTokenRequest = null;
+      });
+  }
+
+  return cjTokenRequest;
+}
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -23,7 +54,7 @@ export default {
     );
   }
 
-  if (!env.CJ_ACCESS_TOKEN) {
+  if (!env.CJ_API_KEY) {
     return Response.json(
       { error: "CJ integration not configured" },
       { status: 503 }
@@ -31,10 +62,11 @@ export default {
   }
 
   try {
-    const products = await getCJProducts(
-      env.CJ_ACCESS_TOKEN,
-      { page: 1, size: 10 }
-    );
+   const accessToken = await getCachedCJToken(env);
+const products = await getCJProducts(
+  accessToken,
+  { page: 1, size: 10 }
+);
 
     return Response.json({ products });
   } catch (error) {
