@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jubilee 3025 | Admin Command Center</title>
+<style>
+:root{color-scheme:dark;font-family:Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#070d20;color:#eef4ff}
+header{padding:28px 5%;background:linear-gradient(120deg,#101b45,#102e5a);border-bottom:1px solid #367bba}
+h1{margin:0;font-size:clamp(25px,4vw,40px)}
+h2{font-size:20px}
+p{color:#b6c9e2}
+main{max-width:1350px;margin:auto;padding:24px}
+.panel{background:#101b32;border:1px solid #294c73;border-radius:16px;padding:20px;margin-bottom:22px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.stat{background:#172747;border-radius:12px;padding:18px}
+.stat strong{display:block;font-size:30px;color:#70d8ff}
+.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.product{background:#172747;border:1px solid #315275;border-radius:12px;overflow:hidden}
+.product img{width:100%;height:165px;object-fit:contain;background:#fff}
+.product .info{padding:14px}
+.product h3{font-size:15px;min-height:40px}
+small{color:#a5bddd}
+button{background:#168bd2;border:0;border-radius:9px;color:white;padding:11px 16px;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+input{padding:12px;border-radius:8px;border:1px solid #41658a;background:#08152b;color:white;max-width:100%}
+.notice{border-left:4px solid #f4bd55;padding:14px;background:#282438}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.slot{border:1px dashed #4d7da8;border-radius:12px;padding:18px;background:#14243e}
+.error{color:#ffb7b7}
+</style>
+</head>
+<body>
+<header>
+  <small>THE GAME CHANGER | JUBILEE 3025</small>
+  <h1>Admin Command Center</h1>
+  <p>First Era · Marketplace & CJ Integration</p>
+</header>
+<main>
+<section class="panel notice">
+  <strong>Development Preview · Read-only</strong>
+  <p>Admin authorization, saving, publishing, and featured placement changes are not enabled yet.</p>
+</section>
+
+<section class="stats">
+  <div class="stat"><small>CJ Products Loaded</small><strong id="cjCount">0</strong></div>
+  <div class="stat"><small>Marketplace Listings</small><strong id="listingCount">0</strong></div>
+  <div class="stat"><small>Featured Slots</small><strong>8</strong></div>
+</section>
+
+<section class="panel">
+  <h2>Featured Marketplace Layout</h2>
+  <div class="slots" id="slots"></div>
+</section>
+
+<section class="panel">
+  <h2>CJ Product Catalog</h2>
+  <p>Live CJ products from the development Worker. Supplier prices are not retail selling prices.</p>
+  <button id="reload">Refresh CJ Products</button>
+  <p id="cjStatus" role="status">Loading...</p>
+  <div class="products" id="cjProducts"></div>
+</section>
+
+<section class="panel">
+  <h2>Existing Marketplace Listings</h2>
+  <p id="listingStatus" role="status">Loading...</p>
+  <div id="marketplace"></div>
+</section>
+</main>
+
+<script>
+const API = "https://gamechanger-backend-jubilee-dev.ivobarbara.workers.dev";
+const $ = id => document.getElementById(id);
+
+function text(tag,value){
+  const el=document.createElement(tag);
+  el.textContent=String(value??"");
+  return el;
+}
+
+function setupSlots(){
+  const root=$("slots");
+  for(let i=1;i<=8;i++){
+    const slot=document.createElement("div");
+    slot.className="slot";
+    slot.append(
+      text("strong","Slot "+i),
+      text("p",i<=2?"Island Powersports":"CJdropshipping"),
+      text("small","Awaiting Admin selection")
+    );
+    root.append(slot);
+  }
+}
+
+async function loadCJ(){
+  $("cjStatus").textContent="Loading CJ products...";
+  $("cjProducts").replaceChildren();
+  try{
+    const response=await fetch(API+"/api/cj/products");
+    if(!response.ok)throw Error("HTTP "+response.status);
+    const json=await response.json();
+    const groups=json.products?.content||[];
+    const products=groups.flatMap(g=>g.productList||[]);
+    $("cjCount").textContent=products.length;
+    $("cjStatus").textContent=products.length+" products returned";
+    for(const p of products){
+      const card=document.createElement("article");
+      card.className="product";
+      if(p.bigImage){
+        const img=document.createElement("img");
+        img.src=p.bigImage;
+        img.alt=p.nameEn||"CJ product";
+        img.loading="lazy";
+        card.append(img);
+      }
+      const info=document.createElement("div");
+      info.className="info";
+      info.append(
+        text("h3",p.nameEn),
+        text("p","Supplier price: "+(p.sellPrice||"Unavailable")),
+        text("small","SKU: "+(p.sku||"Unknown"))
+      );
+      const button=document.createElement("button");
+      button.textContent="Select for featured slot";
+      button.disabled=true;
+      button.title="Requires protected Admin API";
+      info.append(document.createElement("p"),button);
+      card.append(info);
+      $("cjProducts").append(card);
+    }
+  }catch(error){
+    $("cjStatus").textContent="CJ loading failed: "+error.message;
+    $("cjStatus").className="error";
+  }
+}
+
+async function loadListings(){
+  try{
+    const response=await fetch(API+"/api/listings");
+    if(!response.ok)throw Error("HTTP "+response.status);
+    const json=await response.json();
+    const listings=json.listings||[];
+    $("listingCount").textContent=listings.length;
