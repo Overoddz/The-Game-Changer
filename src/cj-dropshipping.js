@@ -1,6 +1,39 @@
 
 const CJ_BASE = "https://developers.cjdropshipping.com/api2.0/v1";
 
+export async function getCJAccessToken(apiKey) {
+  if (!apiKey) {
+    throw new Error("CJ API key is not configured");
+  }
+
+  const response = await fetch(
+    `${CJ_BASE}/authentication/getAccessToken`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ apiKey })
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(`CJ authentication failed: HTTP ${response.status}`);
+  }
+
+  const result = await response.json();
+
+  if (
+    result.result === false ||
+    (result.code != null && result.code !== 200 && result.code !== 0) ||
+    !result.data?.accessToken
+  ) {
+    throw new Error("CJ authentication was unsuccessful");
+  }
+
+  return result.data;
+}
+
 export async function getCJProducts(accessToken, options = {}) {
   if (!accessToken) {
     throw new Error("CJ access token is not configured");
@@ -32,9 +65,7 @@ export async function getCJProducts(accessToken, options = {}) {
 
   if (
     result.result === false ||
-    (result.code != null &&
-      result.code !== 200 &&
-      result.code !== 0)
+    (result.code != null && result.code !== 200 && result.code !== 0)
   ) {
     throw new Error(`CJ API error: ${result.code}`);
   }
