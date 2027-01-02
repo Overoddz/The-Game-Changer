@@ -143,3 +143,41 @@ async function loadListings(){
     const json=await response.json();
     const listings=json.listings||[];
     $("listingCount").textContent=listings.length;
+    $("listingStatus").textContent =
+  listings.length + " marketplace listings loaded";$("marketplace").replaceChildren();
+
+    if (!listings.length) {
+      $("marketplace").textContent = "No published marketplace listings found.";
+    }
+
+    for (const item of listings) {
+      const card = document.createElement("article");
+      card.className = "product";
+
+      const info = document.createElement("div");
+      info.className = "info";
+
+      info.append(
+        text("h3", item.title || "Untitled listing"),
+        text("p", item.description || "No description"),
+        text("small", item.category || "Marketplace")
+      );
+
+      card.append(info);
+      $("marketplace").append(card);
+    }
+
+  } catch (error) {
+    $("marketplace").textContent =
+      "Marketplace loading failed: " + error.message;
+    $("listingStatus").textContent =
+  "Marketplace loading failed: " + error.message;$("marketplace").className = "error";
+  }
+}
+
+setupSlots();
+loadCJ();
+loadListings();
+</script>
+</body>
+</html>
